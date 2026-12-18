@@ -1,24 +1,8 @@
 import 'dotenv/config';
-import cors from 'cors';
-import express from 'express';
 import connectDB from './config/db.js';
-import errorHandler from './middleware/errorHandler.js';
-import notFound from './middleware/notFound.js';
-import apiRoutes from './routes/index.js';
+import app from './app.js';
 
-const app = express();
 const port = process.env.PORT || 5000;
-
-app.use(express.json());
-
-if (!process.env.CLIENT_URL) {
-  throw new Error('CLIENT_URL is required to configure CORS.');
-}
-
-app.use(cors({ origin: process.env.CLIENT_URL }));
-app.use('/api', apiRoutes);
-app.use(notFound);
-app.use(errorHandler);
 
 async function startServer() {
   if (!process.env.MONGO_URI) {
