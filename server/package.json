@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "check": "node --check server.js && node --check config/db.js && node --check routes/index.js && node --check middleware/errorHandler.js && node --check middleware/notFound.js"
+    "check": "node --check server.js && node --check config/db.js && node --check routes/index.js && node --check routes/authRoutes.js && node --check routes/ticketRoutes.js && node --check controllers/authController.js && node --check controllers/ticketController.js && node --check controllers/commentController.js && node --check models/User.js && node --check models/Ticket.js && node --check models/Comment.js && node --check middleware/auth.js && node --check middleware/errorHandler.js && node --check middleware/notFound.js"
   },
   "keywords": [],
   "author": "",

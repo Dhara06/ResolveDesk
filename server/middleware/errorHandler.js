@@ -7,6 +7,7 @@ function errorHandler(error, _req, res, _next) {
 
   res.status(statusCode).json({
     message: statusCode >= 500 ? 'An unexpected server error occurred.' : error.message,
+    ...(error.details ? { errors: error.details } : {}),
   });
 }
 
