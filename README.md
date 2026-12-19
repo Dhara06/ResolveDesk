@@ -1,226 +1,368 @@
-# ResolveDesk
+# ResolveDesk 🎫
 
-ResolveDesk is a MERN-based customer support ticket management application. Customers can submit support requests and follow the conversation, while support agents and administrators work with tickets according to their assigned roles.
+**A MERN-based customer support ticket management system with role-based access control, ticket workflows, and real-time-style conversation tracking.**
 
-## Table of contents
+ResolveDesk is a customer support platform designed to simplify how support requests are created, managed, assigned, and resolved. It provides separate experiences for customers, support agents, and administrators through a role-based dashboard.
 
-- [Problem and objectives](#problem-and-objectives)
-- [Features](#features)
-- [Technology stack](#technology-stack)
-- [Architecture](#architecture)
-- [Application workflow](#application-workflow)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [API reference](#api-reference)
-- [Automated backend tests](#automated-backend-tests)
-- [Screenshots](#screenshots)
-- [Project status and future improvements](#project-status-and-future-improvements)
+## 📸 Screenshots
 
-## Problem and objectives
+### Authentication
 
-Support requests can be difficult to track when conversations, ownership, and progress are spread across different channels. ResolveDesk provides a central place to submit tickets, review their status, and communicate with the people handling them.
+| Login | Sign Up |
+|---|---|
+| ![Login](screenshots/login-page.png) | ![Sign Up](screenshots/sign-up-page.png) |
 
-Project objectives:
+### Dashboards
 
-- Provide a role-aware customer support workflow.
-- Keep ticket ownership and assignment explicit.
-- Protect authenticated API operations with JWT-based authentication.
-- Demonstrate a modular MERN application with automated backend integration tests.
+| Customer Dashboard | Agent Dashboard |
+|---|---|
+| ![Customer Dashboard](screenshots/cust-dashboard.png) | ![Agent Dashboard](screenshots/agent-dash.png) |
 
-## Features
+| Admin Dashboard |
+|---|
+| ![Admin Dashboard](screenshots/admin-dash.png) |
 
-### Customer
+### Ticket Management
 
-- Register and sign in to a customer account.
-- Create support tickets with a title, description, category, and priority.
-- View only tickets they created.
-- Review ticket status, priority, and conversation.
-- Add comments to their own tickets.
+| Ticket Details | Agent Ticket Update |
+|---|---|
+| ![Ticket Details](screenshots/agent-priority-changes.png) | ![Agent Ticket Update](screenshots/Screenshot 2026-12-18 235849.png) |
 
-### Support agent
 
-- View tickets assigned to them and tickets that are unassigned.
-- Assign an unassigned ticket to themselves.
+
+## ✨ Features
+
+### Authentication & Authorization
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT-based authentication.
+- Protected routes and role-based access control.
+- Session persistence across page refreshes.
+
+### Customer Features
+- Create support tickets with descriptions, categories, and priorities.
+- View personal support tickets.
+- Track ticket status and progress.
+- Participate in ticket conversations through comments.
+
+### Agent Features
+- View assigned and unassigned tickets.
+- Claim available tickets.
 - Update ticket status and priority.
-- Comment on tickets assigned to them.
+- Communicate with customers through ticket comments.
 
-### Admin
+### Admin Features
+- Access and manage tickets across the platform.
+- Update ticket status, priority, and assignment.
+- View overall ticket statistics.
 
-- View all tickets and their customer and assigned-agent information.
-- Update ticket status and priority.
-- Comment on any existing ticket.
+### Additional Features
+- Dashboard statistics based on ticket data.
+- Ticket filtering.
+- Input validation and structured error handling.
+- Responsive user interface.
+- Automated backend integration tests.
 
-Ticket statuses are `open`, `in_progress`, `resolved`, and `closed`. Priorities are `low`, `medium`, `high`, and `urgent`. Admin assignment controls and a user/agent directory are not currently available.
+## 🛠️ Technology Stack
 
-## Technology stack
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite |
+| Styling | Tailwind CSS, CSS |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Validation | express-validator |
+| Routing | React Router |
+| HTTP Client | Axios |
+| Icons | Lucide React |
+| Testing | Node.js Test Runner, Supertest, MongoMemoryServer |
+| Version Control | Git, GitHub |
 
-| Area | Technologies |
-| --- | --- |
-| Frontend | React 19, Vite, React Router, Axios, Tailwind CSS, Lucide React |
-| Backend | Node.js (ES modules), Express 5, Mongoose 9 |
-| Database | MongoDB, including MongoDB Atlas for configured deployments |
-| Authentication and validation | JSON Web Token (`jsonwebtoken`), `bcryptjs`, `express-validator` |
-| Testing | Node.js built-in test runner (`node:test`), Supertest, MongoDB Memory Server |
+## 🏗️ Architecture
 
-## Architecture
+ResolveDesk follows a client-server architecture.
 
-The client is a Vite React application. It has a centralized Axios client and authentication context, guarded routes, reusable dashboard and ticket components, and role-selected dashboard views. The backend separates Express app construction from process startup, and uses route, controller, model, and middleware modules. Mongoose models represent users, tickets, and comments.
+```text
+                  ┌──────────────────────┐
+                  │      React Client    │
+                  │                      │
+                  │  Login / Register    │
+                  │  Role-based Dashboard│
+                  │  Ticket Management   │
+                  │  Comments            │
+                  └──────────┬───────────┘
+                             │
+                         Axios API
+                             │
+                  ┌──────────▼───────────┐
+                  │    Express Server    │
+                  │                      │
+                  │   Authentication     │
+                  │   Authorization      │
+                  │   Controllers        │
+                  │   Validation         │
+                  │   Error Handling     │
+                  └──────────┬───────────┘
+                             │
+                         Mongoose
+                             │
+                  ┌──────────▼───────────┐
+                  │       MongoDB        │
+                  │                      │
+                  │       Users          │
+                  │       Tickets        │
+                  │       Comments       │
+                  └──────────────────────┘
+```
+
+### Project Structure
 
 ```text
 ResolveDesk/
+│
 ├── client/
-│   ├── index.html
-│   ├── package.json
-│   └── src/
-│       ├── components/       # Shared auth, dashboard, ticket and UI components
-│       ├── context/          # Auth provider and useAuth hook
-│       ├── pages/            # Login, registration and dashboard pages
-│       ├── services/         # Axios client and ticket API functions
-│       ├── utils/            # Ticket presentation helpers
-│       ├── App.jsx           # Client routes
-│       └── main.jsx          # React entry point
-├── server/
-│   ├── config/               # Database connection setup
-│   ├── controllers/          # Auth, ticket and comment request handlers
-│   ├── middleware/           # Authentication and error handlers
-│   ├── models/               # User, Ticket and Comment schemas
-│   ├── routes/               # Auth and ticket/comment API routes
-│   ├── tests/                # Backend integration tests
-│   ├── app.js                # Express application, exported for tests
-│   ├── server.js             # Environment loading, DB connection and listen
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── utils/
 │   └── package.json
-└── README.md
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
+│   ├── tests/
+│   ├── app.js
+│   └── server.js
+│
+├── screenshots/
+├── README.md
+└── .gitignore
 ```
 
-## Application workflow
-
-1. A customer registers; the backend creates a `customer` account. Registration does not return a JWT.
-2. The customer signs in and receives a JWT. The client stores the token in local storage and sends it as a Bearer token on API calls.
-3. On page reload, the client validates the stored session through `/api/auth/me`. Invalid sessions are cleared.
-4. An authenticated customer creates a ticket. The server derives ticket ownership from the authenticated user rather than request input.
-5. Agents see assigned and unassigned tickets; admins see all tickets. Authorized staff can update status and priority, and agents can claim unassigned tickets.
-6. Authorized participants exchange comments. The server derives each comment author from the authenticated user and enforces ticket access.
-
-## Getting started
+## ⚙️ Getting Started
 
 ### Prerequisites
 
-- Node.js and npm
-- MongoDB connection string (Atlas or another MongoDB deployment) for running the backend
+Make sure you have the following installed:
 
-### Clone the repository
+- Node.js (v20 or later recommended)
+- npm
+- MongoDB Atlas account or local MongoDB instance
+- Git
 
-```sh
-git clone <repository-url>
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Dhara06/ResolveDesk.git
 cd ResolveDesk
 ```
 
-Replace `<repository-url>` with the repository's clone URL.
+### 2. Install dependencies
 
-### Install dependencies
+Install backend dependencies:
 
-From the repository root:
-
-```sh
-npm --prefix server install
-npm --prefix client install
+```bash
+cd server
+npm install
 ```
 
-### Configure the backend environment
+Install frontend dependencies:
 
-Create a local `server/.env` file and configure the variables listed below. Do not commit credentials or secrets. Automated backend tests do not load this file or connect to Atlas.
+```bash
+cd ../client
+npm install
+```
 
-### Start the backend and frontend
+### 3. Configure environment variables
 
-Open two terminals from the repository root.
+Create a `.env` file inside the `server` directory.
 
-Terminal 1 — backend:
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
+CLIENT_URL=http://localhost:5173
+```
 
-```sh
+Create a `.env` file inside the `client` directory if your frontend API configuration uses `VITE_API_URL`.
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+**Important:** Never commit environment files, database credentials, or JWT secrets to GitHub.
+
+### 4. Start the backend
+
+From the project root:
+
+```bash
 cd server
 npm run dev
 ```
 
-Terminal 2 — frontend:
+### 5. Start the frontend
 
-```sh
+Open another terminal:
+
+```bash
 cd client
 npm run dev
 ```
 
-The backend defaults to port `5000`; the Vite development server prints its local URL in the terminal. The client API URL defaults to `http://localhost:5000/api`.
+Open the local URL displayed by Vite, usually:
 
-The `npm --prefix ...` install commands above also work in Windows PowerShell. Alternatively, use `cd server; npm install` and `cd client; npm install` in separate terminals.
-
-## Environment variables
-
-Set these in your local backend `server/.env` file. The examples below are placeholders only:
-
-| Variable | Example placeholder | Purpose |
-| --- | --- | --- |
-| `PORT` | `5000` | Optional HTTP port; defaults to `5000`. |
-| `MONGO_URI` | `<your-mongodb-connection-string>` | MongoDB connection used by the backend. |
-| `CLIENT_URL` | `http://localhost:5173` | Frontend origin allowed by CORS. |
-| `JWT_SECRET` | `<generate-a-long-random-secret>` | Secret used to sign and verify JWTs. |
-
-The frontend optionally reads `VITE_API_URL` at build/dev time. If unset, it uses `http://localhost:5000/api`. For example, set `VITE_API_URL=http://localhost:5000/api` in a local client environment file when a non-default API URL is needed. This is a URL, not a secret.
-
-Never put real credentials or secret values in this README or source control.
-
-## API reference
-
-All routes are mounted under `/api`. Protected routes require:
-
-```http
-Authorization: Bearer <JWT>
+```text
+http://localhost:5173
 ```
 
-| Method | Endpoint | Authentication | Description |
-| --- | --- | --- | --- |
-| `POST` | `/auth/register` | No | Register a customer using `name`, `email`, and `password`; returns a user profile but no token. |
-| `POST` | `/auth/login` | No | Verify `email` and `password`; returns a JWT and public user profile. |
-| `GET` | `/auth/me` | Yes | Return the authenticated user's public profile. |
-| `POST` | `/tickets` | Yes | Create a ticket as a customer; ownership is derived from the authenticated user. |
-| `GET` | `/tickets` | Yes | List tickets scoped to the user's role: own tickets for customers, assigned plus unassigned for agents, all for admins. |
-| `GET` | `/tickets/:id` | Yes | Get a ticket by ID; customer access is limited to tickets they own. Agents and admins can access tickets. |
-| `PATCH` | `/tickets/:id` | Yes | Agents and admins may update status and priority; assignment can be set to a valid agent. Customers cannot update tickets. |
-| `POST` | `/tickets/:ticketId/comments` | Yes | Add a comment if the user owns the ticket (customer), is assigned to it (agent), or is an admin. |
-| `GET` | `/tickets/:ticketId/comments` | Yes | List comments in oldest-first order for an authorized ticket participant. |
+## 🔌 API Overview
 
-Ticket creation accepts `title`, `description`, `category`, and optional `priority`. Ticket updates accept `status`, `priority`, and optional `assignedAgent`. Comment creation accepts `message`; the author and ticket are resolved by the server, not supplied as comment fields. Error responses include a `message`; validation errors may also include an `errors` array. The implementation uses `/tickets/:id` for ticket detail and update, while comment routes use the `:ticketId` parameter.
+Base URL: `http://localhost:5000/api`
 
-## Automated backend tests
+### Authentication
 
-The backend integration suite uses Node's built-in test runner, Supertest, and MongoDB Memory Server. It covers registration/login/profile and password exclusion, ticket permissions by role, and comment authorization/author assignment. The tests use an isolated in-memory database and test-only JWT secret; they do not load the backend `.env` file or connect to MongoDB Atlas.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/login` | Authenticate a user |
+| GET | `/auth/me` | Retrieve current user profile |
 
-From the repository root:
+### Tickets
 
-```sh
-npm --prefix server test
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tickets` | Create a ticket |
+| GET | `/tickets` | Retrieve accessible tickets |
+| GET | `/tickets/:id` | Retrieve ticket details |
+| PATCH | `/tickets/:id` | Update ticket information |
+
+### Comments
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tickets/:ticketId/comments` | Add a comment |
+| GET | `/tickets/:ticketId/comments` | Retrieve ticket comments |
+
+All protected endpoints require a valid JWT bearer token.
+
+## 🔐 Role-Based Access Control
+
+ResolveDesk supports three user roles:
+
+| Role | Access |
+|---|---|
+| Customer | Create and view personal tickets, add comments |
+| Agent | Access assigned and unassigned tickets, update tickets and comment on assigned tickets |
+| Admin | Access and manage tickets across the platform |
+
+Authorization is enforced on the backend, rather than relying only on frontend visibility.
+
+## 🧪 Testing
+
+The backend includes automated integration tests using:
+
+- Node.js built-in test runner.
+- Supertest for HTTP endpoint testing.
+- MongoMemoryServer for isolated in-memory database testing.
+
+Run backend checks:
+
+```bash
 npm --prefix server run check
 ```
 
-From inside `server/`, equivalent commands are:
+Run integration tests:
 
-```sh
-npm test
-npm run check
+```bash
+npm --prefix server test
 ```
 
-The first test run may download a MongoDB binary for MongoDB Memory Server.
+The test suite covers authentication, ticket permissions, role-based operations, ticket assignment, and comments.
 
-## Screenshots
+## 🧠 Engineering Decisions
 
-> **Screenshot placeholder:** Add current screenshots of the login, customer dashboard, agent dashboard, admin dashboard, and ticket detail views here when available. No screenshots are included yet.
+Some of the important implementation decisions include:
 
-## Project status and future improvements
+- **Password security:** Passwords are hashed before being stored in MongoDB.
+- **JWT authentication:** Protected API requests are authenticated using bearer tokens.
+- **Backend authorization:** User permissions are checked at the API level to prevent unauthorized access.
+- **Data relationships:** Mongoose references connect users, tickets, and comments.
+- **Input validation:** Request payloads are validated before reaching business logic.
+- **Isolated testing:** Integration tests use an in-memory MongoDB instance to avoid depending on production or development databases.
 
-The current implementation includes authentication, role-scoped ticket APIs and dashboards, ticket comments, and backend integration tests. Dashboard data is fetched from the API; automated tests currently exercise the backend rather than a live frontend-to-backend session. There is no password-reset flow, admin agent directory/assignment selector, ticket pagination, or frontend automated test suite.
+## 🤖 AI-Assisted Development Experience – Code0
 
-Potential future improvements:
+I used **Code0** as an AI-powered development assistant throughout the development of ResolveDesk. It helped me accelerate implementation, understand unfamiliar parts of the MERN stack, structure the application, and work through development issues.
 
-- Add unit/component and end-to-end frontend tests.
-- Add ticket pagination and server-side filtering.
-- Add an admin-managed agent directory and ticket assignment interface.
-- Add password recovery and account lifecycle workflows.
-- Add deployment instructions, CI checks, and maintained screenshots.
+Rather than relying on AI to generate the entire application, I approached development iteratively. I broke the project into smaller tasks, provided context and requirements to Code0, reviewed the generated implementation, ran the application, tested functionality, and refined the code whenever necessary.
+
+### Specific Tasks Completed Using Code0
+
+**1. Project Setup and Backend Foundation**
+- Used Code0 to establish the initial MERN project structure.
+- Implemented the Express server, MongoDB connection, middleware, and API routing structure.
+- Configured environment variables and backend error handling.
+
+**2. Authentication and Role-Based Authorization**
+- Used Code0 to implement user registration and login.
+- Integrated password hashing using bcrypt and JWT-based authentication.
+- Implemented protected routes and role-based access for customers, agents, and administrators.
+
+**3. Ticket Management and Frontend Development**
+- Used Code0 to develop ticket creation, retrieval, updating, and assignment functionality.
+- Implemented ticket comments and role-specific permission checks.
+- Built React dashboards for customers, agents, and administrators, along with ticket details, filters, and status/priority controls.
+
+**4. Backend Integration Testing**
+- Used Code0 to create backend integration tests using Node.js's built-in test runner, Supertest, and MongoMemoryServer.
+- Tested authentication, ticket ownership, role permissions, ticket assignment, and comments.
+- Ran and reviewed the automated test suite, achieving **10 passing tests with zero failures**.
+
+**5. Documentation and Project Refinement**
+- Used Code0 to assist with reviewing and organizing project documentation.
+- Refined the README, documented API endpoints, and improved the setup and installation instructions.
+- Reviewed implementation changes and verified functionality through manual testing and build checks.
+
+### Key Learnings
+
+Working with Code0 gave me practical experience in AI-assisted software development. I learned how to:
+- Break larger development requirements into smaller, manageable tasks.
+- Write clear prompts with technical context and expected outcomes.
+- Review AI-generated code instead of blindly accepting suggestions.
+- Debug integration issues across the frontend, backend, and database.
+- Validate implementations through manual testing and automated tests.
+
+The experience helped me understand how AI development tools can support the software engineering workflow while keeping technical decisions, code review, and validation an important part of the process.
+
+
+## 🚧 Future Improvements
+
+- Pagination and advanced ticket filtering.
+- Admin interface for managing support agents.
+- Email notifications for ticket updates.
+- Real-time updates using WebSockets.
+- File attachments in support tickets.
+- Frontend automated testing.
+
+## 👩‍💻 Author
+
+**Dhara Rajpurohit**
+
+Computer Engineering Student | Software Development & AI/ML Enthusiast
+
+- GitHub: [@Dhara06](https://github.com/Dhara06)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
+
+**Built with React, Node.js, Express, and MongoDB.**
