@@ -24,9 +24,9 @@ ResolveDesk is a customer support platform designed to simplify how support requ
 
 ### Ticket Management
 
-| Ticket Details | Agent Ticket Update |
-|---|---|
-| ![Ticket Details](screenshots/agent-priority-changes.png) | ![Agent Ticket Update](screenshots/Screenshot 2026-12-18 235849.png) |
+| Ticket Details |
+|---|
+| ![Ticket Details](screenshots/agent-priority-changes.png) | 
 
 
 
